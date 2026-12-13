@@ -8,11 +8,17 @@ fond wallet rating its owner, to /output/entry.txt.
 import os
 
 
-ENTRY = (
-    "★★☆☆☆ He pays $14/month for a meditation app unopened since spring, "
-    "forgot two streaming trials, and bought a kayak at 2 a.m. "
-    "Sweet man. I just wish his impulse control had a return policy."
+# The review is assembled from its beats: the star rating, the specific
+# charges against the owner, and the fond closing verdict. Joining the
+# parts with single spaces keeps the finished line exactly one line.
+_RATING = "★★☆☆☆"
+_CHARGES = (
+    "He pays $14/month for a meditation app unopened since spring, "
+    "forgot two streaming trials, and bought a kayak at 2 a.m."
 )
+_VERDICT = "Sweet man. I just wish his impulse control had a return policy."
+
+ENTRY = " ".join((_RATING, _CHARGES, _VERDICT))
 
 
 def output_path():
@@ -30,9 +36,15 @@ def output_path():
         return os.path.join(local_dir, "entry.txt")
 
 
+def validate(entry):
+    """Guard the bounty rules: at most 199 characters, exactly one line."""
+    assert len(entry) <= 199, f"entry too long: {len(entry)} characters"
+    assert "\n" not in entry, "entry must be a single line"
+    return entry
+
+
 def main():
-    assert len(ENTRY) <= 199, f"entry too long: {len(ENTRY)} characters"
-    assert "\n" not in ENTRY, "entry must be a single line"
+    validate(ENTRY)
     path = output_path()
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(ENTRY + "\n")
